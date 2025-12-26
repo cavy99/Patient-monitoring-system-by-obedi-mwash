@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="app-title">Secure Advanced Patient Monitoring Dashboard</title>
+  <style>
+    /* ------------------- CSS STYLING FOR IMPRESSIVE APP (Enhanced Aesthetics) ------------------- */
+    :root {
+        --primary-color: #007bff;
+        --secondary-color: #6c757d;
+        --accent-color: #28a745;
+        --danger-color: #dc3545;
+        --bg-light: #f4f7fa;
+        --bg-dark: #e8eaf6;
+        --card-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        --radius-large: 15px;
+        --font-stack: 'Inter', sans-serif;
+    }
+    
+    body { 
+        margin: 0; 
+        font-family: var(--font-stack); 
+        background: var(--bg-light); 
+        color: #333; 
+        display: flex; 
+        flex-direction: column; 
+        min-height: 100vh;
+        transition: all 0.5s ease;
+    }
+    
+    header { 
+        background: linear-gradient(90deg, #0056b3, var(--primary-color)); 
+        color: white; 
+        padding: 20px; 
+        text-align: center; 
+        font-size: 1.6em; 
+        font-weight: 700; 
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    
+    /* AUTH PAGES */
+    #login-page, #register-page { 
+        position: fixed; 
+        top: 0; 
+        left: 0; 
+        width: 100%; 
+        height: 100%; 
+        background: linear-gradient(135deg, #004c9e, #007bff); 
+        display: none; 
+        justify-content: center; 
+        align-items: center; 
+        z-index: 1000; 
+    }
+    .auth-card { 
+        background: white; 
+        padding: 40px; 
+        border-radius: var(--radius-large); 
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4); 
+        width: 90%; 
+        max-width: 450px; 
+        text-align: center; 
+        transform: scale(1);
+        animation: fadeIn 0.8s ease-out;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    
+    .input-group { margin-bottom: 25px; text-align: left; }
+    .input-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; }
+    .input-group input, .input-group textarea, .input-group select { 
+        width: 100%; 
+        padding: 12px; 
+        border: 1px solid #ddd; 
+        border-radius: 8px; 
+        box-sizing: border-box; 
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .input-group input:focus, .input-group textarea:focus, .input-group select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+        outline: none;
+    }
+    
+    .auth-button { 
+        width: 100%; 
+        padding: 14px; 
+        background: var(--primary-color); 
+        color: white; 
+        border: none; 
+        border-radius: 8px; 
+        font-size: 18px; 
+        font-weight: 700;
+        cursor: pointer; 
+        transition: background 0.3s, transform 0.1s, box-shadow 0.3s; 
+        margin-top: 10px; 
+        box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4);
+    }
+    .auth-button:hover {
+        background: #0056b3;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 123, 255, 0.5);
+    }
+    .auth-button.secondary { 
+        background: var(--secondary-color); 
+        margin-top: 20px; 
+        box-shadow: none;
+    }
+    .auth-button.secondary:hover {
+        background: #5a6268;
+        transform: none;
+    }
+
+    /* DASHBOARD LAYOUT */
+    #dashboard-container { display: none; flex-grow: 1; flex-direction: column; }
+    #main-content-wrapper { display: flex; flex-grow: 1; }
+    
+    #sidebar { 
+        width: 250px; 
+        background: white; 
+        box-shadow: 4px 0 15px rgba(0,0,0,0.05); 
+        padding-top: 20px; 
+        flex-shrink: 0;
+    }
+    #sidebar ul { list-style: none; padding: 0; margin: 0; }
+    #sidebar a { 
+        display: flex; /* Use flex for icon and text alignment */
+        align-items: center;
+        padding: 15px 20px; 
+        text-decoration: none; 
+        color: #444; 
+        font-weight: 500; 
+        transition: background 0.3s, color 0.3s, border-left 0.3s; 
+        border-left: 5px solid transparent; 
+        font-size: 1.05em;
+    }
+    #sidebar a i {
+        margin-right: 10px; /* Space between icon and text */
+        font-size: 1.2em;
+    }
+    #sidebar a:hover {
+        background: #f0f8ff;
+        color: var(--primary-color);
+    }
+    #sidebar a.active { 
+        background: var(--primary-color); 
+        color: white; 
+        border-left-color: #00ff88; 
+        box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+    }
+    
+    /* MAIN CONTENT AREA */
+    #content-area { flex-grow: 1; padding: 30px; background: var(--bg-light); }
+    .dashboard-section { display: none; }
+    .dashboard-section.active { display: block; }
+    
+    .section-header { 
+        font-size: 2em; 
+        color: #0056b3; 
+        border-bottom: 3px solid var(--bg-dark); 
+        padding-bottom: 10px; 
+        margin-bottom: 30px; 
+        font-weight: 600;
+    }
+    
+    /* VITALS GRID */
+    .container { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; padding: 0; }
+    .card { 
+        background: white; 
+        border-radius: var(--radius-large); 
+        box-shadow: var(--card-shadow); 
+        padding: 20px; 
+        text-align: center; 
+        border-top: 5px solid var(--primary-color);
+        transition: all 0.3s ease;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+    .card h2 { margin-top: 0; color: #495057; font-size: 1.3em; }
+    .vital-value { font-size: 2.2em; font-weight: 800; margin: 10px 0; color: var(--accent-color); }
+    .trend-indicator { 
+        font-size: 1.5em; 
+        font-weight: bold; 
+        margin-top: 10px;
+    }
+    .trend-up { color: var(--danger-color); }
+    .trend-down { color: var(--accent-color); }
+    .trend-stable { color: var(--primary-color); }
+    
+    /* MENU BAR (Top) */
+    #menu-bar { 
+        background: #ffffff; 
+        border-bottom: 1px solid #e9ecef; 
+        padding: 15px 30px; 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05); 
+    }
+    #lang-selector {
+        padding: 8px 12px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        margin-left: 15px;
+        cursor: pointer;
+        transition: border-color 0.3s;
+    }
+    #lang-selector:focus {
+        border-color: var(--primary-color);
+        outline: none;
+    }
+
+    /* Patient List/Management Styles */
+    #patient-list-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        box-shadow: var(--card-shadow);
+        background: white;
+        border-radius: var(--radius-large);
+        overflow: hidden;
+    }
+    #patient-list-table th, #patient-list-table td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+    #patient-list-table th {
+        background-color: var(--primary-color);
+        color: white;
+        font-weight: 600;
+    }
+    #patient-list-table tr:nth-child(even) {
+        background-color: #f8f9fa;
+    }
+    .delete-btn {
+        background: var(--danger-color);
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    .delete-btn:hover {
+        background: #c82333;
+    }
+    
+    /* Chat/Staff Communication Styles */
+    #chat-window {
+        background: #ffffff;
+        border-radius: var(--radius-large);
+        box-shadow: var(--card-shadow);
+        height: 60vh;
+        max-width: 800px;
+        display: flex;
+        flex-direction: column;
+    }
+    #messages-container {
+        flex-grow: 1;
+        padding: 20px;
+        overflow-y: auto;
+        border-bottom: 1px solid #eee;
+    }
+    .message {
+        margin-bottom: 15px;
+        display: flex;
+    }
+    .message.user {
+        justify-content: flex-end;
+    }
+    .message-bubble {
+        max-width: 70%;
+        padding: 10px 15px;
+        border-radius: 18px;
+        line-height: 1.4;
+    }
+    .message.doctor .message-bubble {
+        background: #e9ecef;
+        color: #333;
+        border-bottom-left-radius: 4px;
+        text-align: left;
+    }
+    .message.user .message-bubble {
+        background: var(--primary-color);
+        color: white;
+        border-bottom-right-radius: 4px;
+        text-align: right;
+    }
+    .message-info {
+        font-size: 0.75em;
+        color: #999;
+        margin-bottom: 4px;
+    }
+    .message.user .message-info {
+        text-align: right;
+    }
+
+    #chat-form {
+        display: flex;
+        padding: 15px;
+        border-top: 1px solid #eee;
+    }
+    #chat-input {
+        flex-grow: 1;
+        margin-right: 10px;
+        padding: 10px;
+    }
+    #send-button {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    #send-button:hover {
+        background: #0056b3;
+    }
+
+    /* FOOTER STYLES */
+    footer {
+        background: #343a40;
+        color: #ffffff;
+        padding: 20px 30px;
+        text-align: center;
+        font-size: 0.9em;
+        margin-top: auto;
+        border-top: 5px solid #007bff;
+    }
+    footer a {
+        color: #007bff;
+        text-decoration: none;
+        margin: 0 10px;
+        transition: color 0.3s;
+    }
+    footer a:hover {
+        color: #00a0ff;
+    }
+
+    /* RESPONSIVENESS */
+    @media (max-width: 768px) {
+        #main-content-wrapper { flex-direction: column; }
+        #sidebar { width: 100%; padding-top: 0; }
+        #sidebar ul { display: flex; overflow-x: auto; padding: 10px 0; border-bottom: 1px solid #eee; }
+        #sidebar li { flex: 0 0 auto; }
+        #sidebar a { padding: 10px 15px; border-left: none; border-bottom: 3px solid transparent; }
+        #sidebar a.active { border-left: none; border-bottom-color: #00ff88; }
+        #content-area { padding: 15px; }
+        .auth-card { padding: 30px 20px; }
+        .section-header { font-size: 1.5em; }
+        .container { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="register-page" style="display: flex;">
+    <div class="auth-card">
+        <h1 data-lang-key="regTitle">New User Registration</h1>
+        <p data-lang-key="regSubtitle" style="color: #6c757d;">Please create your secure doctor account.</p>
+        <form id="register-form">
+            <div class="input-group">
+                <label data-lang-key="regFullName" for="reg-name">Full Name</label>
+                <input type="text" id="reg-name" required placeholder="Dr.OBEDI MWASHILINDI">
+            </div>
+            <div class="input-group">
+                <label data-lang-key="regEmail" for="reg-email">Email (Your User ID)</label>
+                <input type="email" id="reg-email" required placeholder="Mwashilindiobedi@gmail.com">
+            </div>
+            
+            <div class="input-group">
+                <label data-lang-key="regBirthYear" for="reg-year">Birth Year (e.g., 1995)</label>
+                <input type="number" id="reg-year" required min="1900" max="2025" placeholder="Enter your birth year">
+            </div>
+            
+            <div class="input-group">
+                <label data-lang-key="regPassword" for="reg-password">Password</label>
+                <input type="password" id="reg-password" required minlength="8" placeholder="Secure Password">
+            </div>
+            <p id="register-message" style="color: green;" data-lang-key="regAgeNote">
+                *For access, you must be 20 years or older.
+            </p>
+            <button type="submit" class="auth-button" data-lang-key="regButton">Register Account</button>
+            <button type="button" class="auth-button secondary" id="switch-to-login" data-lang-key="regSwitchLogin">
+                Already Registered? Go to Login
+            </button>
+        </form>
+    </div>
+  </div>
+
+  <div id="login-page">
+    <div class="auth-card">
+        <h1 data-lang-key="loginTitle">Dashboard Login</h1>
+        <p id="welcome-message" style="display: none; color: var(--accent-color); margin-bottom: 25px;" data-lang-key="loginWelcome">Welcome eng., logging you in...</p>
+        <form id="login-form">
+            <div class="input-group">
+                <label data-lang-key="loginEmail" for="login-email">Email</label>
+                <input type="email" id="login-email" required placeholder="Enter your registered email">
+            </div>
+            <div class="input-group">
+                <label data-lang-key="loginPassword" for="login-password">Password</label>
+                <input type="password" id="login-password" required minlength="8" placeholder="Enter your password">
+            </div>
+            <p id="login-error" style="display: none; color: var(--danger-color); margin-top: 15px; font-weight: 600;"></p>
+            <button type="submit" class="auth-button" data-lang-key="loginButton">Log In</button>
+            <button type="button" class="auth-button secondary" id="switch-to-register" data-lang-key="loginSwitchRegister">
+                New User? Go to Registration
+            </button>
+        </form>
+    </div>
+  </div>
+
+  <div id="dashboard-container">
+    <header data-lang-key="headerTitle">🏥 Advanced Patient Monitoring System</header>
+
+    <div id="menu-bar">
+        <p style="margin: 0; font-weight: 600;" data-lang-key="welcome Engineer">Welcome Doctor</p>
+        <div style="display: flex; align-items: center;">
+            <select id="lang-selector">
+                <option value="en">English</option>
+                <option value="sw">Swahili</option>
+            </select>
+            <button id="logout-button" style="padding: 10px 18px; background: var(--danger-color); color: white; border: none; border-radius: 8px; cursor: pointer; margin-left: 15px;" data-lang-key="logoutButton">Logout</button>
+        </div>
+    </div>
+    
+    <div id="main-content-wrapper">
+        <nav id="sidebar">
+            <ul>
+                <li><a href="#" class="menu-item active" data-section="vitals" data-lang-key="menuVitals"><i class="fa fa-bars"></i> Patient Vitals</a></li>
+                <li><a href="#" class="menu-item" data-section="patient-management" data-lang-key="menuPatManage"><i class="fa fa-bars"></i> Patient Management</a></li>
+                <li><a href="#" class="menu-item" data-section="history" data-lang-key="menuHistory"><i class="fa fa-bars"></i> Historical Data</a></li>
+                <li><a href="#" class="menu-item" data-section="settings" data-lang-key="menuSettings"><i class="fa fa-bars"></i> Alert Settings</a></li>
+                <li><a href="#" class="menu-item" data-section="staff-comm" data-lang-key="menuStaffComm"><i class="fa fa-bars"></i> Staff Communication</a></li>
+                <li><a href="#" class="menu-item" data-section="reports" data-lang-key="menuReports"><i class="fa fa-bars"></i> Reports</a></li>
+                <li><a href="#" class="menu-item" data-section="about" data-lang-key="menuAboutMe"><i class="fa fa-bars"></i> About Myself</a></li>
+            </ul>
+        </nav>
+
+        <div id="content-area">
+            <div id="alertBox" class="alert" style="display: none; background: #fff3cd; border: 1px solid #ffc107; color: #856404; padding: 15px; border-radius: 8px; margin-bottom: 20px; justify-content: space-between; align-items: center; font-weight: 600;">
+                <span id="alertMessage" class="alert-message" data-lang-key="alertInit">⚠️ Monitoring System Initialized.</span>
+                <button id="clearAlertButton" style="display: none; padding: 8px 15px; background: #ffc107; color: #856404; border: none; border-radius: 6px; cursor: pointer;" data-lang-key="alertAcknowledge">Acknowledge/Clear</button>
+            </div>
+
+            <div id="vitals" class="dashboard-section active">
+                <h1 class="section-header" data-lang-key="vitalsTitle">Real-Time Patient Vitals (AI Prediction Active)</h1>
+                <p data-lang-key="vitalsDesc" style="color: #495057; background: #e0f7fa; padding: 10px; border-left: 5px solid var(--primary-color); border-radius: 4px; margin-bottom: 25px;">
+                    **Description:** This section provides a real-time, comprehensive view of the patient's critical health parameters, actively analyzed by a **Weighted Moving Average (WMA)** algorithm for early prediction of abnormal conditions.
+                </p>
+                <div class="container">
+                    <div class="card"><h2 data-lang-key="vitalHeartRate">Heart Rate</h2><p id="heartRate" class="vital-value">-- bpm</p><div id="trend-heart" class="trend-indicator trend-stable">--</div></div>
+                    <div class="card"><h2 data-lang-key="vitalSpO2">SpO₂</h2><p id="spo2" class="vital-value">-- %</p><div id="trend-spo2" class="trend-indicator trend-stable">--</div></div>
+                    <div class="card"><h2 data-lang-key="vitalTemp">Temperature</h2><p id="temperature" class="vital-value">-- °C</p><div id="trend-temp" class="trend-indicator trend-stable">--</div></div>
+                    <div class="card"><h2 data-lang-key="vitalBP">Blood Pressure</h2><p id="pressure" class="vital-value">--/-- mmHg</p><div id="trend-pressure" class="trend-indicator trend-stable">--</div></div>
+                    <div class="card"><h2 data-lang-key="vitalO2Sat">O₂ Saturation</h2><p id="o2sat" class="vital-value">-- %</p><div id="trend-o2sat" class="trend-indicator trend-stable">--</div></div>
+                    <div class="card"><h2 data-lang-key="vitalPH">Blood pH</h2><p id="bloodPH" class="vital-value">--</p><div id="trend-ph" class="trend-indicator trend-stable">--</div></div>
+                    <div class="card"><h2 data-lang-key="vitalGlucose">Glucose</h2><p id="glucose" class="vital-value">-- mg/dL</p><div id="trend-glucose" class="trend-indicator trend-stable">--</div></div>
+                    <div class="card"><h2 data-lang-key="vitalSalt">Salt Conc.</h2><p id="saltConc" class="vital-value">-- mmol/L</p><div id="trend-salt" class="trend-indicator trend-stable">--</div></div>
+                </div>
+            </div>
+            
+            <div id="patient-management" class="dashboard-section">
+                <h1 class="section-header" data-lang-key="patientRegTitle">Patient Management: Registration & Deletion</h1>
+                <p data-lang-key="patientRegDesc" style="color: #495057; margin-bottom: 25px;">
+                    **Description:** Use this secure interface to register a new patient for monitoring or to manage and delete existing patient records from the system.
+                </p>
+
+                <h2 data-lang-key="patRegSubtitle" style="color: var(--primary-color);">Register New Patient</h2>
+                <div style="background: #fff; padding: 25px; border-radius: 8px; box-shadow: var(--card-shadow); max-width: 600px; margin-bottom: 40px;">
+                    <form id="patient-registration-form">
+                        <div class="input-group"><label data-lang-key="patientRegID" for="patient-id">Patient ID</label><input type="text" id="patient-id" required placeholder="PNT-2025-001"></div>
+                        <div class="input-group"><label data-lang-key="patientRegName" for="patient-name">Full Name</label><input type="text" id="patient-name" required placeholder="obedi Mwashilindi"></div>
+                        <div class="input-group"><label data-lang-key="patientRegAge" for="patient-age">Age</label><input type="number" id="patient-age" required min="1" max="120" placeholder="45"></div>
+                        <div class="input-group"><label data-lang-key="patientRegCondition" for="patient-condition">Primary Condition</label><textarea id="patient-condition" rows="3" required placeholder="Post-operative care."></textarea></div>
+                        <p id="registration-message-patient" style="margin-top: 15px; font-weight: bold;"></p>
+                        <button type="submit" style="width: 100%; padding: 12px; background: var(--accent-color); color: white; border: none; border-radius: 6px; font-size: 18px; cursor: pointer;" data-lang-key="patientRegButton">Register Patient & Start Monitoring</button>
+                    </form>
+                </div>
+                
+                <h2 data-lang-key="patListSubtitle" style="color: var(--danger-color);">Manage & Delete Patients</h2>
+                <div style="overflow-x: auto;">
+                    <table id="patient-list-table">
+                        <thead>
+                            <tr>
+                                <th data-lang-key="patListID">ID</th>
+                                <th data-lang-key="patListName">Name</th>
+                                <th data-lang-key="patListAge">Age</th>
+                                <th data-lang-key="patListCondition">Condition</th>
+                                <th data-lang-key="patListAction">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patient-list-body">
+                            </tbody>
+                    </table>
+                </div>
+                <p id="patient-management-message" style="margin-top: 15px; font-weight: bold;"></p>
+            </div>
+
+            <div id="history" class="dashboard-section">
+                <h1 class="section-header" data-lang-key="menuHistory">Historical Data</h1>
+                <p data-lang-key="historyDesc" style="color: #495057; margin-bottom: 25px;">
+                    **Description:** Access and analyze comprehensive historical data logs for all monitored patients. This data is crucial for trend analysis, retrospective diagnostics, and optimizing long-term care plans.
+                </p>
+                <p data-lang-key="historyContent">Historical data analysis panel coming soon...</p>
+            </div>
+            
+            <div id="settings" class="dashboard-section">
+                <h1 class="section-header" data-lang-key="menuSettings">Alert Settings</h1>
+                <p data-lang-key="settingsDesc" style="color: #495057; margin-bottom: 25px;">
+                    **Description:** Configure personalized vital sign thresholds and notification preferences. Customize alert levels (e.g., low, moderate, critical) for specific patient groups or individual cases.
+                </p>
+                <p data-lang-key="settingsContent">Threshold settings and notification preferences panel coming soon...</p>
+            </div>
+            
+            <div id="reports" class="dashboard-section">
+                <h1 class="section-header" data-lang-key="menuReports">Reports</h1>
+                <p data-lang-key="reportsDesc" style="color: #495057; margin-bottom: 25px;">
+                    **Description:** Generate on-demand and scheduled reports on patient status, monitoring duration, alert frequency, and overall system performance. Reports are available in various export formats (e.g., PDF, CSV).
+                </p>
+                <p data-lang-key="reportsContent">Report generation panel coming soon...</p>
+            </div>
+
+            <div id="staff-comm" class="dashboard-section">
+                <h1 class="section-header" data-lang-key="menuStaffComm">Staff Communication (Secure Chat)</h1>
+                <p data-lang-key="staffCommDesc" style="color: #495057; margin-bottom: 25px;">
+                    **Description:** A secure, real-time communication channel for doctors and nurses to coordinate care, share observations, and discuss urgent patient conditions. **Note: This is a simulated chat interface.**
+                </p>
+                
+                <div id="chat-window">
+                    <div id="messages-container">
+                        <div class="message doctor">
+                            <div style="text-align: left;">
+                                <div class="message-info">Dr. Jane Doe - 10:00 AM</div>
+                                <div class="message-bubble">Morning team. Please check on PNT-2025-001's Heart Rate; WMA flagged a slight downward trend.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <form id="chat-form">
+                        <input type="text" id="chat-input" data-lang-key="chatPlaceholder" placeholder="Type your message here..." required>
+                        <button type="submit" id="send-button" data-lang-key="chatSend">Send</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div id="about" class="dashboard-section">
+                <h1 class="section-header" data-lang-prefix="aboutTitlePrefix">About the Developer - Eng. Obedi Mwashilindi</h1>
+                <div style="background: #fff; padding: 25px; border-radius: 8px; box-shadow: var(--card-shadow);">
+                    <p data-lang-key="aboutP1">This secure and advanced patient monitoring web application was engineered by:</p>
+                    <h3 style="margin: 10px 0; color: #0056b3;">Eng. Obedi Mwashilindi</h3>
+                    <p data-lang-key="aboutDIT">A dedicated **Biomedical Engineer** and **System Developer** from the Dar es Salaam Institute of Technology (DIT).</p>
+                    <p data-lang-key="aboutBio">**Bio:** Obedi Mwashilindi specializes in the convergence of medical technology and software development. His work focuses on creating secure, efficient, and AI-enhanced clinical tools to improve patient outcomes and streamline healthcare workflow. This project is a demonstration of his skills in secure authentication, real-time data visualization, and predictive trend analysis using algorithms like WMA.</p>
+                    <p data-lang-prefix="aboutContactPrefix"><strong>Contact:</strong> 0756729365</p>
+                    <p data-lang-key="aboutP2" style="color: #6c757d;">The system incorporates **AI Prediction (WMA)** for trend analysis, secure login for access, and **simulates real-time alerts**.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>
+        &copy; 2025 Advanced Patient Monitoring System. 
+        <span data-lang-prefix="footerDevelopedBy">Developed by <strong>Eng. Obedi Mwashilindi</strong></span>.
+    </p>
+    <p style="margin-top: 5px;">
+        <a href="mailto:Mwashilindiobedi@gmail.com" data-lang-key="footerDevProfile">Developer Profile</a> |
+        <a href="#" class="menu-item" data-section="about" data-lang-key="menuAboutMe">About Myself</a>
+    </p>
+  </footer>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+
+  <script>
+    /* ------------------- JAVASCRIPT LOGIC ------------------- */
+    
+    // --- SIMULATED DATABASE ---
+    const userDB = []; 
+    const patientDB = [
+        { id: 'PNT-2025-001', name: 'mwashilindi obedi', age: 65, condition: 'Post-cardiac surgery' },
+        { id: 'PNT-2025-002', name: 'obedi mwashilindi', age: 42, condition: 'Diabetic Ketoacidosis recovery' }
+    ];
+    let loggedInUser = null; // Store the currently logged-in user object
+    
+    // --- TRANSLATION DICTIONARY (Updated to remove Chinese) ---
+    const translations = {
+        en: {
+            appTitle: "Secure Advanced Patient Monitoring Dashboard",
+            headerTitle: "🏥 Advanced Patient Monitoring System",
+            logoutButton: "Logout",
+            welcomeDoctor: "Welcome Engineer", // SIMPLIFIED
+
+            // Registration
+            regTitle: "New User Registration",
+            regSubtitle: "Please create your secure doctor account.",
+            regFullName: "Full Name",
+            regEmail: "Email (Your User ID)",
+            regBirthYear: "Birth Year (e.g., 1995)",
+            regPassword: "Password",
+            regAgeNote: " you must be 20 years or older.",
+            regButton: "Register Account",
+            regSwitchLogin: "Already Registered? Login",
+            
+            // Login
+            loginTitle: "Dashboard Login",
+            loginWelcome: "Welcome Engineer, logging you in...",
+            loginEmail: "Email",
+            loginPassword: "Password",
+            loginButton: "Log In",
+            loginSwitchRegister: "New User? Go to Registration",
+
+            // Menu
+            menuVitals: "Patient Vitals",
+            menuPatManage: "Patient Management", // NEW
+            menuHistory: "Historical Data",
+            menuSettings: "Alert Settings",
+            menuStaffComm: "Staff Communication",
+            menuReports: "Reports",
+            menuAboutMe: "About Myself",
+            
+            // Vitals
+            vitalsTitle: "Real-Time Patient Vitals (AI Prediction Active)",
+            vitalsDesc: "Description: This section provides a real-time, comprehensive view of the patient's critical health parameters, actively analyzed by a Weighted Moving Average (WMA) algorithm for early prediction of abnormal conditions.",
+            vitalHeartRate: "Heart Rate",
+            vitalSpO2: "SpO₂",
+            vitalTemp: "Temperature",
+            vitalBP: "Blood Pressure",
+            vitalO2Sat: "O₂ Saturation",
+            vitalPH: "Blood pH",
+            vitalGlucose: "Glucose",
+            vitalSalt: "Salt Conc.",
+            
+            // Patient Management (Combined Reg & Delete)
+            patientRegTitle: "Patient Management: Registration & Deletion",
+            patientRegDesc: "Description: Use this secure interface to register a new patient for monitoring or to manage and delete existing patient records from the system.",
+            patRegSubtitle: "Register New Patient",
+            patListSubtitle: "Manage & Delete Patients",
+            patientRegID: "Patient ID",
+            patientRegName: "Full Name",
+            patientRegAge: "Age",
+            patientRegCondition: "Primary Condition",
+            patientRegButton: "Register Patient & Start Monitoring",
+            patListID: "ID",
+            patListName: "Name",
+            patListAge: "Age",
+            patListCondition: "Condition",
+            patListAction: "Action",
+            
+            // History
+            historyDesc: "Access and analyze comprehensive historical data logs for all monitored patients. This data is crucial for trend analysis, retrospective diagnostics, and optimizing long-term care plans.",
+            historyContent: "Historical data analysis panel coming soon...",
+
+            // Settings
+            settingsDesc: "Configure personalized vital sign thresholds and notification preferences. Customize alert levels (e.g., low, moderate, critical) for specific patient groups or individual cases.",
+            settingsContent: "Threshold settings and notification preferences panel coming soon...",
+
+            // Staff Comm
+            staffCommDesc: " A secure, real-time communication channel for doctors and nurses to coordinate care, share observations, and discuss urgent patient conditions. Note: This is a simulated chat interface.",
+            chatPlaceholder: "Type your message here...",
+            chatSend: "Send",
+
+            // Reports
+            reportsDesc: "Generate on-demand and scheduled reports on patient status, monitoring duration, alert frequency, and overall system performance. Reports are available in various export formats (e.g., PDF, CSV).",
+            reportsContent: "Report generation panel coming soon...",
+
+            // About Me & Footer
+            aboutTitlePrefix: "About the Developer - ",
+            aboutP1: "This secure and advanced patient monitoring web application was engineered by:",
+            aboutDIT: "A dedicated Biomedical Engineer and System Developer from the Dar es Salaam Institute of Technology (DIT).",
+            aboutBio: "Bio: Obedi Mwashilindi specializes in the convergence of medical technology and software development. His work focuses on creating secure, efficient, and AI-enhanced clinical tools to improve patient outcomes and streamline healthcare workflow. This project is a demonstration of his skills in secure authentication, real-time data visualization, and predictive trend analysis using algorithms like WMA.",
+            aboutP2: "system uses Ai prediction to outcomming harzard conditions",
+            aboutContactPrefix: "Contact:0756729365",
+            footerDevelopedBy: "Developed by:obedi Mwashilindi ",
+            footerDevProfile: "Developer Profile",
+
+            // Alerts
+            alertInit: "⚠️ Monitoring System Initialized.",
+            alertAcknowledge: "alertAcknowledge",
+        },
+        sw: {
+            appTitle: "Dashibodi Salama ya Ufuatiliaji wa Mgonjwa",
+            headerTitle: "🏥 Mfumo wa Juu wa Ufuatiliaji Mgonjwa",
+            logoutButton: "Toka",
+            welcomeDoctor: "Karibu Daktari", // SIMPLIFIED
+
+            // Registration
+            regTitle: "Usajili wa Mtumiaji Mpya",
+            regSubtitle: "Tafadhali unda akaunti yako salama ya daktari.",
+            regFullName: "Jina Kamili",
+            regEmail: "Barua pepe (Kitambulisho chako cha Mtumiaji)",
+            regBirthYear: "Mwaka wa Kuzaliwa (km. 1995)", 
+            regPassword: "Nenosiri",
+            regAgeNote: "*Kwa ufikiaji, lazima uwe na miaka 20 au zaidi.",
+            regButton: "Jisajili Akaunti",
+            regSwitchLogin: "Tayari Umesajili? Nenda Kuingia",
+            
+            // Login
+            loginTitle: "Kuingia Dashibodi",
+            loginWelcome: "Karibu Daktari, tunakuingiza...",
+            loginEmail: "Barua pepe",
+            loginPassword: "Nenosiri",
+            loginButton: "Ingia",
+            loginSwitchRegister: "Mtumiaji Mpya? Nenda Kwenye Usajili",
+
+            // Menu
+            menuVitals: "Viashiria Muhimu vya Mgonjwa",
+            menuPatManage: "Usimamizi wa Mgonjwa", // NEW
+            menuHistory: "Data ya Kihistoria",
+            menuSettings: "Mipangilio ya Tahadhari",
+            menuStaffComm: "Mawasiliano ya Wafanyakazi",
+            menuReports: "Ripoti",
+            menuAboutMe: "Kuhusu Mimi Mwenyewe",
+            
+            // Vitals
+            vitalsTitle: "Viashiria Muhimu vya Mgonjwa Moja kwa Moja (AI Hai)",
+            vitalsDesc: "Maelezo: Sehemu hii inatoa mwonekano kamili, wa moja kwa moja wa vigezo muhimu vya afya ya mgonjwa, ikichambuliwa kikamilifu na algoriti ya Wastani wa Uzito Unaoendelea (WMA) kwa utabiri wa mapema wa hali zisizo za kawaida.",
+            vitalHeartRate: "Kiwango cha Moyo",
+            vitalSpO2: "SpO₂",
+            vitalTemp: "Joto",
+            vitalBP: "Shinikizo la Damu",
+            vitalO2Sat: "Kujaa kwa O₂",
+            vitalPH: "pH ya Damu",
+            vitalGlucose: "Glucose",
+            vitalSalt: "Mkazo wa Chumvi",
+            
+            // Patient Management (Combined Reg & Delete)
+            patientRegTitle: "Usimamizi wa Mgonjwa: Usajili na Kufuta",
+            patientRegDesc: "Maelezo: Tumia kiolesura hiki salama kumsajili mgonjwa mpya kwa ufuatiliaji au kudhibiti na kufuta rekodi za wagonjwa waliopo kwenye mfumo.",
+            patRegSubtitle: "Sajili Mgonjwa Mpya",
+            patListSubtitle: "Simamia na Futa Wagonjwa",
+            patientRegID: "Kitambulisho cha Mgonjwa",
+            patientRegName: "Jina Kamili",
+            patientRegAge: "Umri",
+            patientRegCondition: "Hali Kuu",
+            patientRegButton: "Sajili Mgonjwa & Anzisha Ufuatiliaji",
+            patListID: "ID",
+            patListName: "Jina",
+            patListAge: "Umri",
+            patListCondition: "Hali",
+            patListAction: "Kitendo",
+
+            // History
+            historyDesc: "Maelezo: Fikia na uchambue magogo kamili ya data ya kihistoria kwa wagonjwa wote wanaofuatiliwa. Data hii ni muhimu kwa uchambuzi wa mwenendo, utambuzi wa nyuma, na kuboresha mipango ya utunzaji wa muda mrefu.",
+            historyContent: "Jopo la uchambuzi wa data ya kihistoria linakuja hivi karibuni...",
+
+            // Settings
+            settingsDesc: "Maelezo: Sanidi vizingiti vya ishara muhimu vya kibinafsi na mapendeleo ya arifa. Badilisha viwango vya tahadhari (mfano, chini, wastani, muhimu) kwa vikundi maalum vya wagonjwa au kesi za kibinafsi.",
+            settingsContent: "Maudhui ya mipangilio ya kizingiti na arifa inakuja hivi karibuni...",
+
+            // Staff Comm
+            staffCommDesc: "Maelezo: Njia salama, ya mawasiliano ya wakati halisi kwa madaktari na wauguzi kuratibu utunzaji, kushiriki uchunguzi, na kujadili hali za dharura za wagonjwa. Kumbuka: Huu ni kiolesura cha gumzo kilichoigizwa.",
+            chatPlaceholder: "Andika ujumbe wako hapa...",
+            chatSend: "Tuma",
+
+            // Reports
+            reportsDesc: "Maelezo: Tengeneza ripoti za mahitaji na zilizopangwa kuhusu hali ya mgonjwa, muda wa ufuatiliaji, mara kwa mara ya tahadhari, na utendaji wa jumla wa mfumo. Ripoti zinapatikana katika fomati mbalimbali (mfano, PDF, CSV).",
+            reportsContent: "Jopo la kuzalisha ripoti linakuja hivi karibuni...",
+
+            // About Me & Footer
+            aboutTitlePrefix: "Kuhusu Msanidi - ",
+            aboutP1: "Programu tumizi hii salama na ya hali ya juu ya ufuatiliaji wa mgonjwa iliundwa na:",
+            aboutDIT: "Mhandisi **Biomedical Engineer** na **Msanidi wa Mfumo** aliyejitolea kutoka Taasisi ya Teknolojia ya Dar es Salaam (DIT).",
+            aboutBio: "Bio: Obedi Mwashilindi ana utaalamu katika muunganiko wa teknolojia ya matibabu na maendeleo ya programu. Kazi yake inalenga kuunda zana za kliniki salama, zenye ufanisi, na zilizoimarishwa na AI ili kuboresha matokeo ya wagonjwa na kurahisisha mtiririko wa kazi wa huduma za afya. Mradi huu ni dhihirisho la ujuzi wake katika uthibitisho salama, taswira ya data ya wakati halisi, na uchambuzi wa mwenendo wa utabiri kwa kutumia algoriti kama WMA.",
+            aboutP2: "Mfumo unajumuisha **Utabiri wa AI (WMA)** kwa uchambuzi wa mwenendo, kuingia salama kwa ufikiaji, na **huiga tahadhari za wakati halisi**.",
+            aboutContactPrefix: "Mawasiliano:",
+            footerDevelopedBy: "Imeendelezwa na ",
+            footerDevProfile: "Profaili ya Msanidi",
+
+            // Alerts
+            alertInit: "⚠️ Mfumo wa Ufuatiliaji Umeanza.",
+            alertAcknowledge: "Kiri/Futa",
+        }
+    };
+    
+    // --- DOM Elements ---
+    const registerPage = document.getElementById('register-page');
+    const loginPage = document.getElementById('login-page');
+    const dashboardContainer = document.getElementById('dashboard-container');
+    const registerForm = document.getElementById('register-form');
+    const loginForm = document.getElementById('login-form');
+    const loginError = document.getElementById('login-error');
+    const registerMessage = document.getElementById('register-message');
+    const switchToLoginButton = document.getElementById('switch-to-login');
+    const switchToRegisterButton = document.getElementById('switch-to-register');
+    const logoutButton = document.getElementById('logout-button');
+    const langSelector = document.getElementById('lang-selector');
+    const patientRegistrationForm = document.getElementById('patient-registration-form');
+    const patientListBody = document.getElementById('patient-list-body');
+    const patientManagementMessage = document.getElementById('patient-management-message');
+    const messagesContainer = document.getElementById('messages-container');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+
+
+    let monitoringInterval;
+    let alertActive = false;
+    let vitalData = { 
+        heartRate: 75, spo2: 98, temperature: 37.0, systolic: 120, diastolic: 80, 
+        o2sat: 98, bloodPH: 7.4, glucose: 95, saltConc: 140 
+    };
+
+    // --- Utility Function: Age Calculation ---
+    function calculateAge(birthYear) {
+        const currentYear = new Date().getFullYear();
+        return currentYear - birthYear;
+    }
+
+    // --- LANGUAGE HANDLER ---
+    function setLanguage(lang) {
+        const t = translations[lang];
+        if (!t) return;
+
+        // Title
+        document.getElementById('app-title').textContent = t.appTitle;
+        
+        // Elements with data-lang-key attribute
+        document.querySelectorAll('[data-lang-key]').forEach(element => {
+            const key = element.getAttribute('data-lang-key');
+            if (t[key]) {
+                // Special handling for the chat input placeholder
+                if(element.tagName === 'INPUT' && key === 'chatPlaceholder') {
+                    element.placeholder = t[key];
+                } else {
+                    element.textContent = t[key];
+                }
+            }
+        });
+
+        // Elements with data-lang-prefix attribute
+        document.querySelectorAll('[data-lang-prefix]').forEach(element => {
+            const key = element.getAttribute('data-lang-prefix');
+            if (t[key]) {
+                // Specific handling for 'About' section
+                if (key.includes('TitlePrefix')) {
+                    element.innerHTML = t[key] + element.innerHTML.substring(t.en[key].length);
+                }
+            }
+        });
+
+        // Sidebar link content (must explicitly change innerHTML to keep the icon)
+        // Ensure the correct icon is used (fa-bars)
+        const menuItems = [
+            { key: 'menuVitals', section: 'vitals' },
+            { key: 'menuPatManage', section: 'patient-management' },
+            { key: 'menuHistory', section: 'history' },
+            { key: 'menuSettings', section: 'settings' },
+            { key: 'menuStaffComm', section: 'staff-comm' },
+            { key: 'menuReports', section: 'reports' },
+            { key: 'menuAboutMe', section: 'about' }
+        ];
+
+        menuItems.forEach(item => {
+            const element = document.querySelector(`[data-section="${item.section}"]`);
+            if (element && t[item.key]) {
+                element.innerHTML = `<i class="fa fa-bars"></i> ${t[item.key]}`;
+            }
+        });
+    }
+
+    // --- Authentication Handlers ---
+
+    function handleRegistration(event) {
+        event.preventDefault();
+        
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const birthYearInput = document.getElementById('reg-year').value;
+        const password = document.getElementById('reg-password').value;
+        const currentLang = langSelector.value;
+        
+        const birthYear = parseInt(birthYearInput, 10);
+        const currentYear = new Date().getFullYear();
+
+        if (isNaN(birthYear) || birthYear < 1900 || birthYear > currentYear) {
+            registerMessage.textContent = '❌ ' + (currentLang === 'en' ? 'Please enter a valid birth year.' : 'Tafadhali weka mwaka sahihi wa kuzaliwa.');
+            registerMessage.style.color = 'var(--danger-color)';
+            return;
+        }
+
+        const age = calculateAge(birthYear);
+
+        if (age < 20) {
+            registerMessage.textContent = '❌ ' + (currentLang === 'en' ? `Registration failed: You are only ${age} years old. Access is restricted to 20 years or older.` : `❌ Usajili umeshindwa: Una miaka ${age} tu. Ufikiaji unazuiliwa kwa miaka 20 au zaidi.`);
+            registerMessage.style.color = 'var(--danger-color)';
+            return;
+        }
+
+
+        if (userDB.find(user => user.email === email)) {
+            registerMessage.textContent = '❌ ' + (currentLang === 'en' ? 'This email is already registered. Please log in.' : 'Barua pepe hii tayari imesajiliwa. Tafadhali ingia.');
+            registerMessage.style.color = 'var(--danger-color)';
+            return;
+        }
+
+        // Store the new user
+        userDB.push({ name, email, password, birthYear, age });
+        
+        registerMessage.textContent = (currentLang === 'en' 
+            ? `✅ Registration successful! You are ${age} years old. Please proceed to login.` 
+            : `✅ Usajili umefanikiwa! Una miaka ${age}. Tafadhali endelea kuingia.`);
+        registerMessage.style.color = 'var(--accent-color)';
+        registerForm.reset();
+
+        setTimeout(() => {
+            switchToPage('login');
+            document.getElementById('login-email').value = email;
+        }, 1500);
+    }
+
+    function handleLogin(event) {
+        event.preventDefault(); 
+        
+        const emailInput = document.getElementById('login-email').value.trim();
+        const passwordInput = document.getElementById('login-password').value;
+        const currentLang = langSelector.value;
+        
+        const user = userDB.find(u => u.email === emailInput && u.password === passwordInput);
+
+        if (user) {
+            const age = user.age;
+
+            if (age < 20) {
+                loginError.textContent = (currentLang === 'en' 
+                    ? `❌ Login failed: Your age is ${age}. Access is restricted to users 20 years or older.`
+                    : `❌ Kuingia kumeshindwa: Umri wako ni ${age}. Ufikiaji unazuiliwa kwa watumiaji wenye miaka 20 au zaidi.`);
+                loginError.style.display = 'block';
+                return; 
+            }
+            
+            // Successful Login
+            loggedInUser = user;
+            loginForm.style.display = 'none';
+            loginError.style.display = 'none';
+            document.getElementById('welcome-message').style.display = 'block';
+            
+            setTimeout(() => {
+                loginPage.style.display = 'none'; 
+                dashboardContainer.style.display = 'flex';
+                setActiveSection('vitals'); 
+                startMonitoring(); 
+                renderPatientList();
+            }, 1500); 
+
+        } else {
+            document.getElementById('welcome-message').style.display = 'none';
+            loginError.textContent = (currentLang === 'en' 
+                ? "❌ Invalid email or password. Please try again."
+                : "❌ Barua pepe au nenosiri si sahihi. Tafadhali jaribu tena.");
+            loginError.style.display = 'block';
+        }
+    }
+
+    function handleLogout() {
+        if (monitoringInterval) clearInterval(monitoringInterval); 
+        loggedInUser = null;
+        loginForm.reset();
+        document.getElementById('welcome-message').style.display = 'none';
+        dashboardContainer.style.display = 'none';
+        switchToPage('login');
+    }
+
+    function switchToPage(page) {
+        registerPage.style.display = 'none';
+        loginPage.style.display = 'none';
+        if (page === 'login') {
+            loginPage.style.display = 'flex';
+            loginError.style.display = 'none';
+            document.getElementById('login-password').value = '';
+        } else if (page === 'register') {
+            registerPage.style.display = 'flex';
+            registerForm.reset();
+            registerMessage.style.color = 'green';
+            setLanguage(langSelector.value); // Re-set to ensure age note is correct
+        }
+    }
+    
+    // --- Dashboard Control Functions ---
+    function setActiveSection(targetSectionId) {
+        document.querySelectorAll('.dashboard-section').forEach(section => section.classList.remove('active'));
+        document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+
+        const targetSection = document.getElementById(targetSectionId);
+        if (targetSection) {
+            targetSection.classList.add('active');
+            document.querySelector(`[data-section="${targetSectionId}"]`).classList.add('active');
+            
+            // Re-render patient list when management section is opened
+            if (targetSectionId === 'patient-management') {
+                renderPatientList();
+            }
+        }
+    }
+    
+    // --- Patient Management Functions ---
+    function renderPatientList() {
+        patientListBody.innerHTML = ''; // Clear existing rows
+        const currentLang = langSelector.value;
+        const deleteText = currentLang === 'en' ? 'Delete' : 'Futa';
+
+        if (patientDB.length === 0) {
+            patientListBody.innerHTML = `<tr><td colspan="5" style="text-align: center;">${currentLang === 'en' ? 'No patients currently registered.' : 'Hakuna wagonjwa waliosajiliwa kwa sasa.'}</td></tr>`;
+            return;
+        }
+
+        patientDB.forEach(patient => {
+            const row = patientListBody.insertRow();
+            row.insertCell().textContent = patient.id;
+            row.insertCell().textContent = patient.name;
+            row.insertCell().textContent = patient.age;
+            row.insertCell().textContent = patient.condition;
+            const actionCell = row.insertCell();
+            
+            const deleteButton = document.createElement('button');
+            deleteButton.textContent = deleteText;
+            deleteButton.className = 'delete-btn';
+            deleteButton.onclick = () => deletePatient(patient.id);
+            actionCell.appendChild(deleteButton);
+        });
+    }
+
+    function deletePatient(id) {
+        const currentLang = langSelector.value;
+        const index = patientDB.findIndex(p => p.id === id);
+        if (index > -1) {
+            const deletedPatient = patientDB.splice(index, 1)[0];
+            patientManagementMessage.textContent = currentLang === 'en' 
+                ? `✅ Patient ${deletedPatient.id} (${deletedPatient.name}) deleted successfully.`
+                : `✅ Mgonjwa ${deletedPatient.id} (${deletedPatient.name}) amefutwa kwa mafanikio.`;
+            patientManagementMessage.style.color = 'var(--accent-color)';
+            renderPatientList(); // Re-render the list
+        } else {
+            patientManagementMessage.textContent = currentLang === 'en' 
+                ? `❌ Error: Patient ID ${id} not found.`
+                : `❌ Hitilafu: Kitambulisho cha Mgonjwa ${id} hakikupatikana.`;
+            patientManagementMessage.style.color = 'var(--danger-color)';
+        }
+        setTimeout(() => patientManagementMessage.textContent = '', 3000);
+    }
+    
+    patientRegistrationForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const id = document.getElementById('patient-id').value.trim();
+        const name = document.getElementById('patient-name').value.trim();
+        const age = parseInt(document.getElementById('patient-age').value, 10);
+        const condition = document.getElementById('patient-condition').value.trim();
+        const msg = document.getElementById('registration-message-patient');
+        const currentLang = langSelector.value;
+        
+        if (patientDB.find(p => p.id === id)) {
+            msg.textContent = currentLang === 'en' ? '❌ Patient ID already exists. Please use a unique ID.' : '❌ Kitambulisho cha Mgonjwa tayari kipo. Tafadhali tumia kitambulisho cha kipekee.';
+            msg.style.color = 'var(--danger-color)';
+            return;
+        }
+
+        patientDB.push({ id, name, age, condition });
+        
+        msg.textContent = currentLang === 'en' 
+            ? `✅ Patient ${id} (${name}) registered successfully!` 
+            : `✅ Mgonjwa ${id} (${name}) amesajiliwa kwa mafanikio!`;
+        msg.style.color = 'var(--accent-color)';
+        patientRegistrationForm.reset();
+        setTimeout(() => {
+            msg.textContent = '';
+            renderPatientList(); // Update the list immediately
+        }, 3000);
+    });
+
+    // --- Real-Time Vitals and Trend Simulation ---
+
+    const VITAL_CONFIG = {
+        heartRate: { min: 60, max: 100, unit: ' bpm', trendElement: 'trend-heart' },
+        spo2: { min: 94, max: 100, unit: ' %', trendElement: 'trend-spo2' },
+        temperature: { min: 36.5, max: 37.5, unit: ' °C', trendElement: 'trend-temp' },
+        systolic: { min: 100, max: 140 },
+        diastolic: { min: 60, max: 90 },
+        o2sat: { min: 94, max: 100, unit: ' %', trendElement: 'trend-o2sat' },
+        bloodPH: { min: 7.35, max: 7.45, unit: '', trendElement: 'trend-ph' },
+        glucose: { min: 70, max: 140, unit: ' mg/dL', trendElement: 'trend-glucose' },
+        saltConc: { min: 135, max: 145, unit: ' mmol/L', trendElement: 'trend-salt' }
+    };
+
+    function generateNewVitals() {
+        const newVitals = {};
+        let changeFactor = Math.random() < 0.2 ? (Math.random() > 0.5 ? 1.05 : 0.95) : 1; // 20% chance of a slight shift
+        
+        for (const key in vitalData) {
+            let config = VITAL_CONFIG[key] || {};
+            let currentValue = vitalData[key];
+            let newValue;
+
+            if (key === 'systolic' || key === 'diastolic') continue; // BP handled separately
+
+            // WMA-like simulation: New value is weighted average of old value and a new random target value
+            const randomChange = (Math.random() * 2 - 1) * (key === 'temperature' ? 0.1 : (key === 'bloodPH' ? 0.01 : 2));
+            newValue = (currentValue * 0.7) + (currentValue * 0.2 * changeFactor) + (randomChange * 0.1);
+
+            // Clamp the value to a realistic range (using the min/max from other related keys)
+            let minVal = config.min || 50;
+            let maxVal = config.max || 150;
+            if (key === 'bloodPH') {
+                minVal = 7.0; maxVal = 7.8;
+            } else if (key === 'saltConc') {
+                 minVal = 130; maxVal = 150;
+            } else if (key === 'glucose') {
+                minVal = 50; maxVal = 200;
+            }
+            
+            newValue = Math.max(minVal, Math.min(maxVal, newValue));
+            
+            newVitals[key] = parseFloat(newValue.toFixed(key === 'bloodPH' || key === 'temperature' ? 2 : 0));
+        }
+
+        // Simulate Blood Pressure (Systolic and Diastolic)
+        const sysRandomChange = (Math.random() * 5 - 2.5);
+        const diaRandomChange = (Math.random() * 3 - 1.5);
+        newVitals.systolic = Math.max(VITAL_CONFIG.systolic.min, Math.min(VITAL_CONFIG.systolic.max, parseFloat((vitalData.systolic * 0.7 + vitalData.systolic * 0.2 * changeFactor + sysRandomChange * 0.1).toFixed(0))));
+        newVitals.diastolic = Math.max(VITAL_CONFIG.diastolic.min, Math.min(VITAL_CONFIG.diastolic.max, parseFloat((vitalData.diastolic * 0.7 + vitalData.diastolic * 0.2 * changeFactor + diaRandomChange * 0.1).toFixed(0))));
+        
+        return newVitals;
+    }
+
+    function updateTrendIndicator(key, oldValue, newValue) {
+        const trendEl = document.getElementById(VITAL_CONFIG[key]?.trendElement || VITAL_CONFIG[key.replace(/(systolic|diastolic)/, 'pressure')]?.trendElement);
+        if (!trendEl) return;
+
+        const diff = newValue - oldValue;
+        trendEl.className = 'trend-indicator';
+
+        if (Math.abs(diff) < 0.1) {
+            trendEl.classList.add('trend-stable');
+            trendEl.innerHTML = 'Stabilizing &rarr;';
+        } else if (diff > 0) {
+            trendEl.classList.add('trend-up');
+            trendEl.innerHTML = 'Rising ↑';
+        } else {
+            trendEl.classList.add('trend-down');
+            trendEl.innerHTML = 'Falling ↓';
+        }
+
+        // Special handling for normal ranges (e.g., pH)
+        if (key === 'bloodPH' && (newValue < 7.35 || newValue > 7.45)) {
+             trendEl.classList.add('trend-up'); // Danger color for abnormal pH
+             document.getElementById('alertBox').style.display = 'flex';
+             document.getElementById('alertMessage').textContent = '🚨 CRITICAL ALERT: Blood pH is outside normal range!';
+             document.getElementById('clearAlertButton').style.display = 'block';
+        } else if (key === 'heartRate' && (newValue > 110 || newValue < 50)) {
+             trendEl.classList.add('trend-up');
+             document.getElementById('alertBox').style.display = 'flex';
+             document.getElementById('alertMessage').textContent = '🚨 WARNING: Heart Rate fluctuation detected!';
+             document.getElementById('clearAlertButton').style.display = 'block';
+        }
+    }
+
+    function updateVitalsDisplay(newVitals) {
+        // Update Pressure separately
+        const oldSystolic = vitalData.systolic;
+        const oldDiastolic = vitalData.diastolic;
+        document.getElementById('pressure').textContent = `${newVitals.systolic}/${newVitals.diastolic} mmHg`;
+        // Use an average or just systolic for pressure trend calculation simplicity
+        updateTrendIndicator('systolic', oldSystolic, newVitals.systolic);
+
+        // Update all other vitals
+        for (const key in vitalData) {
+            if (key === 'systolic' || key === 'diastolic') continue;
+            
+            const element = document.getElementById(key);
+            if (element) {
+                const oldValue = vitalData[key];
+                const unit = VITAL_CONFIG[key]?.unit || '';
+                element.textContent = newVitals[key] + unit;
+                updateTrendIndicator(key, oldValue, newVitals[key]);
+
+                // Highlight Critical Values
+                const config = VITAL_CONFIG[key];
+                if (newVitals[key] < config.min || newVitals[key] > config.max) {
+                    element.style.color = 'var(--danger-color)';
+                } else {
+                    element.style.color = 'var(--accent-color)';
+                }
+            }
+        }
+        
+        // Update the global state
+        vitalData = newVitals;
+    }
+
+    function startMonitoring() {
+        if (monitoringInterval) clearInterval(monitoringInterval);
+        
+        // Initialize vitals data to a starting point (simulating a fresh read)
+        vitalData = { 
+            heartRate: 75, spo2: 98, temperature: 37.0, systolic: 120, diastolic: 80, 
+            o2sat: 98, bloodPH: 7.40, glucose: 95, saltConc: 140 
+        };
+        updateVitalsDisplay(vitalData); // Initial display
+
+        monitoringInterval = setInterval(() => {
+            const newVitals = generateNewVitals();
+            updateVitalsDisplay(newVitals);
+        }, 3000); // Update every 3 seconds
+    }
+
+    // --- Chat Simulation ---
+
+    function formatTime(date) {
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function handleChatSubmit(e) {
+        e.preventDefault();
+        const messageText = chatInput.value.trim();
+        if (!messageText) return;
+
+        const senderName = loggedInUser ? `Dr. ${loggedInUser.name}` : 'Doctor';
+        const now = new Date();
+        
+        // Add user message
+        const userMessageDiv = document.createElement('div');
+        userMessageDiv.className = 'message user';
+        userMessageDiv.innerHTML = `
+            <div style="text-align: right;">
+                <div class="message-info">${senderName} - ${formatTime(now)}</div>
+                <div class="message-bubble">${messageText}</div>
+            </div>
+        `;
+        messagesContainer.appendChild(userMessageDiv);
+        chatInput.value = '';
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        // Simple bot response simulation
+        setTimeout(() => {
+            const botMessageDiv = document.createElement('div');
+            botMessageDiv.className = 'message doctor';
+            const botTime = formatTime(new Date());
+            const botResponse = messageText.includes('urgent') || messageText.includes('critical')
+                ? 'Understood, escalating to the on-call specialist immediately.'
+                : 'Message received. I will monitor the situation closely.';
+
+            botMessageDiv.innerHTML = `
+                <div style="text-align: left;">
+                    <div class="message-info">Nurse Bot - ${botTime}</div>
+                    <div class="message-bubble">${botResponse}</div>
+                </div>
+            `;
+            messagesContainer.appendChild(botMessageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }, 1500);
+    }
+    
+    // --- Event Listeners and Initial Setup ---
+
+    langSelector.addEventListener('change', (e) => setLanguage(e.target.value));
+    registerForm.addEventListener('submit', handleRegistration);
+    loginForm.addEventListener('submit', handleLogin);
+    logoutButton.addEventListener('click', handleLogout);
+    switchToLoginButton.addEventListener('click', () => switchToPage('login'));
+    switchToRegisterButton.addEventListener('click', () => switchToPage('register'));
+    chatForm.addEventListener('submit', handleChatSubmit);
+    document.getElementById('clearAlertButton').addEventListener('click', function() {
+        document.getElementById('alertBox').style.display = 'none';
+        this.style.display = 'none';
+        document.getElementById('alertMessage').textContent = translations[langSelector.value].alertInit;
+    });
+
+    document.querySelectorAll('.menu-item').forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            setActiveSection(this.getAttribute('data-section'));
+        });
+    });
+
+    // Initial setup
+    setLanguage(langSelector.value);
+    switchToPage('register');
+  </script>
+</body>
+</html>
